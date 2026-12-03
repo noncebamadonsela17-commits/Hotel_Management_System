@@ -160,8 +160,10 @@ class HotelSystem:
         self.save()
         return booking
 
-    def cancel_booking(self, booking_id: str) -> RoomBooking:
+    def cancel_booking(self, booking_id: str, guest_email: str) -> RoomBooking:
         booking = self._get_booking(booking_id)
+        if booking.guest_email != guest_email.lower().strip():
+            raise PermissionError("You can only cancel your own booking.")
         booking.cancel()
         self._send_notification(
             booking.guest_email,
@@ -178,6 +180,12 @@ class HotelSystem:
         room = self._hotel.get_room(booking.room_number)
         if booking.booking_status != BookingStatus.CONFIRMED:
             booking.check_in_guest()
+        today = date.today()
+        if not (booking.check_in <= today < booking.check_out):
+            raise ValueError(
+                f"Guest can check in only from {booking.check_in} "
+                f"up to {booking.check_out}."
+            )
         if room.status == RoomStatus.OCCUPIED:
             raise ValueError(f"Room {room.number} is already occupied.")
         if room.status in (RoomStatus.MAINTENANCE, RoomStatus.CLEANING):

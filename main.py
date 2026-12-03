@@ -90,7 +90,7 @@ def run_menu(title: str, actions: dict[str, tuple[str, Callable[[], None]]]) -> 
             continue
         try:
             action[1]()
-        except (ValueError, KeyError) as exc:
+        except (ValueError, KeyError, PermissionError) as exc:
             print(exc)
 
 
@@ -127,7 +127,8 @@ def make_booking(system: HotelSystem) -> None:
 
 
 def cancel_booking(system: HotelSystem) -> None:
-    booking = system.cancel_booking(prompt("Booking ID"))
+    email = prompt("Guest email")
+    booking = system.cancel_booking(prompt("Booking ID"), email)
     print(booking)
 
 
