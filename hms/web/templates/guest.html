@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Guest · {{ hotel.name }}{% endblock %}
+{% block body %}
+  <h1>Guest</h1>
+  <form method="get" action="{{ url_for('guest') }}">
+    <h2>Search rooms</h2>
+    <div class="inline">
+      <label>Check in <input type="date" name="check_in" value="{{ check_in }}" required></label>
+      <label>Check out <input type="date" name="check_out" value="{{ check_out }}" required></label>
+      <label>Type
+        <select name="style">
+          <option value="">Any</option>
+          {% for style in styles %}
+            <option value="{{ style.name }}" {% if style.name == style_name %}selected{% endif %}>{{ style.value }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Max price <input name="max_price" value="{{ max_price }}" inputmode="decimal"></label>
+      <button type="submit">Search</button>
+    </div>
+  </form>
+
+  {% if rooms %}
+    <table>
+      <thead><tr><th>Room</th><th>Type</th><th>Price</th><th></th></tr></thead>
+      <tbody>
+        {% for room in rooms %}
+          <tr>
+            <td>{{ room.number }}</td>
+            <td>{{ room.style.value }}</td>
+            <td>R{{ "%.2f"|format(room.price) }}</td>
+            <td>
+              <form method="post" action="{{ url_for('guest_book') }}" class="inline">
+                <input type="hidden" name="room_number" value="{{ room.number }}">
+                <input type="hidden" name="check_in" value="{{ check_in }}">
+                <input type="hidden" name="check_out" value="{{ check_out }}">
+                <label>Name <input name="guest_name" value="{{ guest_name }}" required></label>
+                <label>Email <input type="email" name="guest_email" value="{{ email }}" required></label>
+                <label>Phone <input name="phone"></label>
+                <button type="submit">Book</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% elif check_in %}
+    <p>No rooms match those dates.</p>
+  {% endif %}
+
+  <div class="split">
+    <form method="post" action="{{ url_for('guest_cancel') }}">
+      <h2>Cancel your booking</h2>
+      <label>Email <input type="email" name="guest_email" value="{{ email }}" required></label>
+      <label>Booking ID <input name="booking_id" required></label>
+      <button type="submit">Cancel</button>
+    </form>
+    <form method="post" action="{{ url_for('guest_service') }}">
+      <h2>Room service</h2>
+      <label>Booking
+        <select name="booking_id" required>
+          {% for booking in checked_in %}
+            <option value="{{ booking.booking_id }}">{{ booking.booking_id }} · room {{ booking.room_number }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Description <input name="description" required></label>
+      <label>Amount <input name="amount" inputmode="decimal" required></label>
+      <button type="submit">Add charge</button>
+    </form>
+  </div>
+
+  {% if bookings %}
+    <h2>Your bookings</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Room</th><th>Dates</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for booking in bookings %}
+          <tr>
+            <td>{{ booking.booking_id }}</td>
+            <td>{{ booking.room_number }}</td>
+            <td>{{ booking.check_in }} → {{ booking.check_out }}</td>
+            <td>{{ booking.booking_status.value }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if invoices %}
+    <h2>Bills</h2>
+    {% for invoice in invoices %}
+      <form method="post" action="{{ url_for('guest_pay') }}" class="inline">
+        <input type="hidden" name="invoice_id" value="{{ invoice.invoice_id }}">
+        <span>{{ invoice.invoice_id }} · R{{ "%.2f"|format(invoice.total_amount) }} · {{ invoice.payment_status.value }}</span>
+        {% if invoice.payment_status.value != "Paid" %}
+          <label>Method
+            <select name="method">
+              {% for method in methods %}
+                <option value="{{ method.name }}">{{ method.value }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button type="submit">Pay</button>
+        {% endif %}
+      </form>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Housekeeping · {{ hotel.name }}{% endblock %}
+{% block body %}
+  <h1>Housekeeping</h1>
+  <table>
+    <thead><tr><th>Room</th><th>Type</th><th>Status</th><th>Last cleaned</th></tr></thead>
+    <tbody>
+      {% for room in rooms %}
+        <tr>
+          <td>{{ room.number }}</td>
+          <td>{{ room.style.value }}</td>
+          <td>{{ room.status.value }}</td>
+          <td>{{ room.housekeeping.last_cleaned or "never" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="{{ url_for('housekeeper_log') }}">
+    <h2>Log work</h2>
+    <label>Room
+      <select name="room_number">
+        {% for room in rooms %}
+          <option value="{{ room.number }}">{{ room.number }} · {{ room.status.value }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Your name <input name="staff_name" required></label>
+    <label>Activity <input name="activity" placeholder="Deep clean"></label>
+    <label>Notes <input name="notes"></label>
+    <label>Set status
+      <select name="status">
+        <option value="">Leave unchanged</option>
+        {% for status in statuses %}
+          <option value="{{ status.name }}">{{ status.value }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="mark_available" value="yes"> Mark available after cleaning</label>
+    <button type="submit">Save log</button>
+  </form>
+{% endblock %}

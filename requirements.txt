@@ -1,3 +1,4 @@
-# Runtime: Python 3.10+ stdlib only (sqlite3 included).
-# For development / tests:
+# Command-line app: Python 3.10+ stdlib only (sqlite3 included).
+# Website and tests:
+flask>=3.0
 pytest>=7.4.0

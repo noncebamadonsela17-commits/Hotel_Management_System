@@ -82,6 +82,17 @@ Later runs reload that file so your bookings stay available.
 
 Dates use **`YYYY-MM-DD`** (example: `2026-07-20`).
 
+### Website
+
+The same hotel and the same `data/hotel.db` file are available in a browser.
+
+```bash
+pip install -r requirements.txt
+python3 web.py
+```
+
+Open http://127.0.0.1:5000 and choose Guest, Reception, Housekeeping, or Manager. The desk rules (who may cancel, and when a guest may check in) are the ones in `HotelSystem`.
+
 ### Reset demo data
 
 ```bash
@@ -119,17 +130,20 @@ pytest -v
 Hotel_Management_System/
 ├── Hotel_Management_System_SRS.pdf
 ├── main.py                  # CLI entry point
-├── requirements.txt         # pytest (for development)
+├── web.py                   # website entry point
+├── requirements.txt         # Flask and pytest
 ├── README.md
 ├── data/                    # created at runtime (gitignored)
 │   └── hotel.db
 ├── tests/
-│   └── test_hotel_system.py
+│   ├── test_hotel_system.py
+│   └── test_web.py
 └── hms/
     ├── models/              # Hotel, Room, Booking, Invoice, …
     ├── staff/               # Staff ABC + role subclasses
     ├── services/            # HotelSystem facade
     ├── persistence/         # SQLite save/load
+    ├── web/                 # pages for the browser desk
     └── seed.py              # Demo data + load_or_create
 ```
 

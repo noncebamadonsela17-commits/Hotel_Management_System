@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Front desk · {{ hotel.name }}{% endblock %}
+{% block body %}
+  <h1>{{ hotel.name }}</h1>
+  <p class="lede">{{ hotel.address }}. Choose a desk. Bookings are saved in the same database as the command-line app.</p>
+  <section class="stats">
+    {% for label, count in counts.items() %}
+      <div class="stat"><strong>{{ count }}</strong><span>{{ label }}</span></div>
+    {% endfor %}
+  </section>
+  <section class="roles">
+    <article class="card">
+      <h2>Guest</h2>
+      <p>Search rooms, book, cancel your own stay, request room service, and pay.</p>
+      <a href="{{ url_for('enter', role='guest') }}">Enter</a>
+    </article>
+    <article class="card">
+      <h2>Reception</h2>
+      <p>Take a walk-in, check a guest in or out, and take payment.</p>
+      <a href="{{ url_for('enter', role='receptionist') }}">Enter</a>
+    </article>
+    <article class="card">
+      <h2>Housekeeping</h2>
+      <p>Log cleaning or maintenance, and mark a room available.</p>
+      <a href="{{ url_for('enter', role='housekeeper') }}">Enter</a>
+    </article>
+    <article class="card">
+      <h2>Manager</h2>
+      <p>Read occupancy and notifications, and add or assign staff.</p>
+      <a href="{{ url_for('enter', role='manager') }}">Enter</a>
+    </article>
+  </section>
+{% endblock %}

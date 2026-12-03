@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Manager · {{ hotel.name }}{% endblock %}
+{% block body %}
+  <h1>Manager</h1>
+  <section class="stats">
+    {% for label, count in counts.items() %}
+      <div class="stat"><strong>{{ count }}</strong><span>{{ label }}</span></div>
+    {% endfor %}
+  </section>
+
+  <h2>Staff</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Assignment</th></tr></thead>
+    <tbody>
+      {% for member in staff %}
+        <tr>
+          <td>{{ member.staff_id }}</td>
+          <td>{{ member.name }}</td>
+          <td>{{ member.role() }}</td>
+          <td>{{ member.assignment }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="split">
+    <form method="post" action="{{ url_for('manager_staff') }}">
+      <h2>Add staff</h2>
+      <label>Role
+        <select name="role">
+          <option>Receptionist</option>
+          <option>Housekeeper</option>
+          <option>Manager</option>
+        </select>
+      </label>
+      <label>Name <input name="name" required></label>
+      <label>Email <input type="email" name="email" required></label>
+      <button type="submit">Add</button>
+    </form>
+    <form method="post" action="{{ url_for('manager_assign') }}">
+      <h2>Assign staff</h2>
+      <label>Staff
+        <select name="staff_id">
+          {% for member in staff %}
+            <option value="{{ member.staff_id }}">{{ member.name }} · {{ member.staff_id }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Assignment <input name="assignment" required></label>
+      <button type="submit">Assign</button>
+    </form>
+  </div>
+
+  <h2>Notifications</h2>
+  {% if notes %}
+    <table>
+      <thead><tr><th>When</th><th>To</th><th>Message</th></tr></thead>
+      <tbody>
+        {% for note in notes %}
+          <tr>
+            <td>{{ note.timestamp.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td>{{ note.recipient }}</td>
+            <td>{{ note.message }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No notifications.</p>
+  {% endif %}
+{% endblock %}
