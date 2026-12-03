@@ -26,6 +26,12 @@ from hms.seed import DEFAULT_DB_PATH, load_or_create_system
 from hms.services.hotel_system import HotelSystem
 
 ROLES = ("guest", "receptionist", "housekeeper", "manager")
+ROOM_PHOTOS = {
+    "STANDARD": "images/standard.jpg",
+    "DELUXE": "images/deluxe.jpg",
+    "FAMILY": "images/family.jpg",
+    "BUSINESS_SUITE": "images/suite.jpg",
+}
 
 
 def create_app(db_path: str | Path | None = None) -> Flask:
@@ -36,6 +42,21 @@ def create_app(db_path: str | Path | None = None) -> Flask:
     def hotel() -> HotelSystem:
         return system
 
+    def room_photo(style) -> str:
+        name = style.name if hasattr(style, "name") else str(style)
+        filename = ROOM_PHOTOS.get(name, "images/standard.jpg")
+        return url_for("static", filename=filename)
+
+    def room_highlights():
+        seen: set[RoomStyle] = set()
+        picks = []
+        for room in system.hotel.rooms:
+            if room.style in seen:
+                continue
+            seen.add(room.style)
+            picks.append(room)
+        return picks
+
     @app.context_processor
     def inject_hotel():
         return {
@@ -45,6 +66,8 @@ def create_app(db_path: str | Path | None = None) -> Flask:
             "statuses": list(RoomStatus),
             "methods": list(PaymentMethod),
             "result": session.get("result"),
+            "room_photo": room_photo,
+            "hotel_photo": url_for("static", filename="images/hotel.jpg"),
         }
 
     def fail(endpoint: str, **params):
@@ -70,7 +93,9 @@ def create_app(db_path: str | Path | None = None) -> Flask:
     @app.get("/")
     def home():
         counts = system.hotel.occupancy_report()
-        return render_template("index.html", counts=counts)
+        return render_template(
+            "index.html", counts=counts, highlights=room_highlights()
+        )
 
     @app.get("/enter/<role>")
     def enter(role: str):
@@ -88,6 +113,8 @@ def create_app(db_path: str | Path | None = None) -> Flask:
 
     @app.get("/guest")
     def guest():
+        if session.get("role") != "guest" and request.args.get("check_in"):
+            session["role"] = "guest"
         blocked = require("guest")
         if blocked:
             return blocked
@@ -96,6 +123,8 @@ def create_app(db_path: str | Path | None = None) -> Flask:
         check_in = request.args.get("check_in", "")
         check_out = request.args.get("check_out", "")
         style_name = request.args.get("style", "")
+        if request.args.get("work") == "yes" and not style_name:
+            style_name = "BUSINESS_SUITE"
         max_price = request.args.get("max_price", "")
         if check_in and check_out:
             try:

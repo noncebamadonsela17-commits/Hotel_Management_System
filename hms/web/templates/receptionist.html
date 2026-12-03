@@ -9,7 +9,10 @@
         <tr>
           <td>{{ booking.booking_id }}</td>
           <td>{{ booking.guest_name }}<br>{{ booking.guest_email }}</td>
-          <td>{{ booking.room_number }}</td>
+          <td>
+            <img class="thumb" src="{{ room_photo(hotel.get_room(booking.room_number).style) }}" alt="">
+            {{ booking.room_number }}
+          </td>
           <td>{{ booking.check_in }} → {{ booking.check_out }}</td>
           <td>{{ booking.booking_status.value }}</td>
           <td>

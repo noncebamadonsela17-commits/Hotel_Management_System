@@ -1,33 +1,103 @@
 {% extends "base.html" %}
-{% block title %}Front desk · {{ hotel.name }}{% endblock %}
+{% block title %}{{ hotel.name }} · Cape Town{% endblock %}
+{% block hero %}
+  <section class="band">
+    <div class="band-inner">
+      <nav class="pills">
+        <a class="pill active" href="{{ url_for('home') }}">Stays</a>
+        <a class="pill" href="{{ url_for('enter', role='guest') }}">Rooms</a>
+        <a class="pill" href="{{ url_for('enter', role='receptionist') }}">Reception</a>
+        <a class="pill" href="{{ url_for('enter', role='housekeeper') }}">Housekeeping</a>
+        <a class="pill" href="{{ url_for('enter', role='manager') }}">Manager</a>
+      </nav>
+      <h1>Find your next stay</h1>
+      <p>Search rooms at Grand Cape Hotel, on the harbour in Cape Town.</p>
+    </div>
+  </section>
+{% endblock %}
 {% block body %}
-  <h1>{{ hotel.name }}</h1>
-  <p class="lede">{{ hotel.address }}. Choose a desk. Bookings are saved in the same database as the command-line app.</p>
-  <section class="stats">
-    {% for label, count in counts.items() %}
-      <div class="stat"><strong>{{ count }}</strong><span>{{ label }}</span></div>
+  <form id="stay-search" class="search" method="get" action="{{ url_for('guest') }}">
+    <label class="field">
+      <span>Where are you going?</span>
+      <input value="Grand Cape Hotel, Cape Town" readonly>
+    </label>
+    <label class="field">
+      <span>Check-in date</span>
+      <input type="date" name="check_in" required>
+    </label>
+    <label class="field">
+      <span>Check-out date</span>
+      <input type="date" name="check_out" required>
+    </label>
+    <label class="field">
+      <span>Room type</span>
+      <select name="style">
+        <option value="">Any room</option>
+        {% for style in styles %}
+          <option value="{{ style.name }}">{{ style.value }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">Search</button>
+  </form>
+  <label class="work"><input type="checkbox" name="work" value="yes" form="stay-search"> I'm traveling for work</label>
+
+  <h2>Why Grand Cape?</h2>
+  <section class="why">
+    <article>
+      <h3>Book now, pay at the desk</h3>
+      <p>Reserve a room online and settle the bill at reception by card, cash, or cheque.</p>
+    </article>
+    <article>
+      <h3>Rooms on the harbour</h3>
+      <p>Standard, Deluxe, Family, and Business Suite rooms at 1 Harbour Road.</p>
+    </article>
+    <article>
+      <h3>Your dates are protected</h3>
+      <p>You can cancel only your own booking, and check-in opens on the day you arrive.</p>
+    </article>
+    <article>
+      <h3>A full hotel team</h3>
+      <p>Reception, housekeeping, and a manager are on the same system as your booking.</p>
+    </article>
+  </section>
+
+  <h2>Offers</h2>
+  <p class="subhead">Room types available at Grand Cape Hotel</p>
+  <section class="gallery">
+    {% for room in highlights %}
+      <article class="card">
+        <img src="{{ room_photo(room.style) }}" alt="{{ room.style.value }} at {{ hotel.name }}">
+        <div>
+          <h2>{{ room.style.value }}</h2>
+          <p>{{ room.capacity }} guests · {{ room.amenities | join(", ") }}</p>
+          <p class="price">R{{ "%.0f"|format(room.price) }} <small>/ night</small></p>
+        </div>
+      </article>
     {% endfor %}
   </section>
+
+  <h2 id="staff">Staff desks</h2>
   <section class="roles">
-    <article class="card">
+    <article class="card"><div>
       <h2>Guest</h2>
-      <p>Search rooms, book, cancel your own stay, request room service, and pay.</p>
-      <a href="{{ url_for('enter', role='guest') }}">Enter</a>
-    </article>
-    <article class="card">
+      <p>Search, book, cancel your own stay, and pay.</p>
+      <a class="button" href="{{ url_for('enter', role='guest') }}">Continue</a>
+    </div></article>
+    <article class="card"><div>
       <h2>Reception</h2>
-      <p>Take a walk-in, check a guest in or out, and take payment.</p>
-      <a href="{{ url_for('enter', role='receptionist') }}">Enter</a>
-    </article>
-    <article class="card">
+      <p>Walk-ins, check-in, check-out, and payment.</p>
+      <a class="button" href="{{ url_for('enter', role='receptionist') }}">Open desk</a>
+    </div></article>
+    <article class="card"><div>
       <h2>Housekeeping</h2>
-      <p>Log cleaning or maintenance, and mark a room available.</p>
-      <a href="{{ url_for('enter', role='housekeeper') }}">Enter</a>
-    </article>
-    <article class="card">
+      <p>Log cleaning and mark a room ready.</p>
+      <a class="button" href="{{ url_for('enter', role='housekeeper') }}">Open desk</a>
+    </div></article>
+    <article class="card"><div>
       <h2>Manager</h2>
-      <p>Read occupancy and notifications, and add or assign staff.</p>
-      <a href="{{ url_for('enter', role='manager') }}">Enter</a>
-    </article>
+      <p>Occupancy, notifications, and staff.</p>
+      <a class="button" href="{{ url_for('enter', role='manager') }}">Open desk</a>
+    </div></article>
   </section>
 {% endblock %}

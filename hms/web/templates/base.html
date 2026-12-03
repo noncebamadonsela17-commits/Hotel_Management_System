@@ -8,15 +8,21 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="{{ url_for('home') }}">{{ hotel.name }}</a>
+    <a class="brand" href="{{ url_for('home') }}">Grand Cape</a>
     <nav>
+      <span class="currency">ZAR</span>
       {% if role %}
         <span class="role">{{ role }}</span>
-        <a href="{{ url_for('leave') }}">Sign out</a>
+        <a class="btn ghost" href="{{ url_for('leave') }}">Sign out</a>
+      {% else %}
+        <a class="text-link" href="{{ url_for('home') }}#staff">Staff desks</a>
+        <a class="btn ghost" href="{{ url_for('enter', role='guest') }}">Register</a>
+        <a class="btn solid" href="{{ url_for('home') }}#staff">Sign in</a>
       {% endif %}
     </nav>
   </header>
-  <main>
+  {% block hero %}{% endblock %}
+  <main class="wrap">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
         <p class="flash {{ category }}">{{ message }}</p>

@@ -7,7 +7,10 @@
     <tbody>
       {% for room in rooms %}
         <tr>
-          <td>{{ room.number }}</td>
+          <td>
+            <img class="thumb" src="{{ room_photo(room.style) }}" alt="">
+            {{ room.number }}
+          </td>
           <td>{{ room.style.value }}</td>
           <td>{{ room.status.value }}</td>
           <td>{{ room.housekeeping.last_cleaned or "never" }}</td>
